@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta de Calificaciones - Tecnología III</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .search-box {
+            margin-bottom: 30px;
+        }
+
+        .search-box label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 10px;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result.success {
+            background: #e8f5e9;
+            border-left: 5px solid #4caf50;
+        }
+
+        .result.error {
+            background: #ffebee;
+            border-left: 5px solid #f44336;
+        }
+
+        .result.warning {
+            background: #fff3e0;
+            border-left: 5px solid #ff9800;
+        }
+
+        .result h2 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .result-item {
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .result-item strong {
+            color: #333;
+        }
+
+        .nota-final {
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .nota-aprobado {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .nota-desaprobado {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        .nota-ausente {
+            background: #ffecb3;
+            color: #f57c00;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            color: #667eea;
+        }
+
+        .loading.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Consulta de Calificaciones</h1>
+            <p>Tecnología III - UTN</p>
+        </div>
+
+        <div class="search-box">
+            <label for="email">Correo electrónico registrado en campus:</label>
+            <input 
+                type="email" 
+                id="email" 
+                placeholder="ejemplo@gmail.com"
+                autocomplete="email"
+            >
+        </div>
+
+        <button class="btn" onclick="consultarCalificacion()">Consultar Calificación</button>
+
+        <div class="loading" id="loading">Consultando...</div>
+
+        <div class="result" id="result"></div>
+
+        <div class="footer">
+            <p>Si tienes problemas, contacta al docente</p>
+        </div>
+    </div>
+
+    <script>
+        const calificaciones = {
+                    "danielbarrionuevo760@gmail.com": {
+                                "nombre": "Daniel Armando ",
+                                "apellido": "Barrionuevo",
+                                "numero_id": "666879",
+                                "nota_final": 8,
+                                "estado": "Regular"
+                    },
+                    "jesibima.edu@gmail.com": {
+                                "nombre": "Jessica",
+                                "apellido": "Bima",
+                                "numero_id": "639983",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "sofiajazminbuemi@hotmail.com": {
+                                "nombre": "Sofía ",
+                                "apellido": "Buemi",
+                                "numero_id": "683081",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "juanjo.casso@hotmail.com": {
+                                "nombre": "Juan Jose",
+                                "apellido": "Casso",
+                                "numero_id": "660809",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "sebastianhoraciocharras@gmail.com": {
+                                "nombre": "Sebastian Horacio",
+                                "apellido": "Charras",
+                                "numero_id": "674769",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "marianodegenaro@gmail.com": {
+                                "nombre": "Mariano",
+                                "apellido": "Degenaro",
+                                "numero_id": "643579",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "valepdietrich@gmail.com": {
+                                "nombre": "Valeria Paula",
+                                "apellido": "Dietrich",
+                                "numero_id": "87475",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "hebeespindola@gmail.com": {
+                                "nombre": "Herminia Beatriz",
+                                "apellido": "Espindola",
+                                "numero_id": "682910",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "jgf_2589@hotmail.com": {
+                                "nombre": "Jorge Guillermo",
+                                "apellido": "Flores",
+                                "numero_id": "496973",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "garbinvanesa@gmail.com": {
+                                "nombre": "Vanesa ",
+                                "apellido": "Garbin ",
+                                "numero_id": "674557",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "maurihernandez06@gmail.com": {
+                                "nombre": "Mauricio",
+                                "apellido": "Hernandez",
+                                "numero_id": "639436",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "sigfridzhenya@gmail.com": {
+                                "nombre": "Mario Geremias Florencio",
+                                "apellido": "Jerez",
+                                "numero_id": "680491",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "aliciarbianchi49@gmail.com": {
+                                "nombre": "Mariela Alejandra",
+                                "apellido": "Kücan",
+                                "numero_id": "691754",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "jhon.lerzundi@gmail.com": {
+                                "nombre": "Jhon Robert ",
+                                "apellido": "Lerzundi Gutiérrez ",
+                                "numero_id": "648911",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "inesjuarez6@hotmail.com": {
+                                "nombre": "Maria Ines",
+                                "apellido": "Lopez Juarez",
+                                "numero_id": "156403",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "ylunalaboral@yahoo.com.ar": {
+                                "nombre": "Yamil Leonel",
+                                "apellido": "Luna",
+                                "numero_id": "606324",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "emonicam2002@gmail.com": {
+                                "nombre": "Elda Mónica",
+                                "apellido": "Mamaní",
+                                "numero_id": "682376",
+                                "nota_final": 8,
+                                "estado": "Regular"
+                    },
+                    "hectorarielmartin@gmail.com": {
+                                "nombre": "Héctor Ariel",
+                                "apellido": "Martín",
+                                "numero_id": "113062",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "mmasia76@hotmail.com": {
+                                "nombre": "Marta Renee",
+                                "apellido": "Masia",
+                                "numero_id": "685348",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "millerlucas90@gmail.com": {
+                                "nombre": "Lucas Osvaldo",
+                                "apellido": "Miller Calisto",
+                                "numero_id": "686766",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "dinaorianamunoz@gmail.com": {
+                                "nombre": "Oriana",
+                                "apellido": "Muñoz",
+                                "numero_id": "477495",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "mutcristian@gmail.com": {
+                                "nombre": "Cristian Daniel Omar",
+                                "apellido": "Mut",
+                                "numero_id": "650505",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "novosantiago94@gmail.com": {
+                                "nombre": "Santiago",
+                                "apellido": "Novo",
+                                "numero_id": "659502",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "juanjo_orescovich@hotmail.com": {
+                                "nombre": "Juan",
+                                "apellido": "Orescovich",
+                                "numero_id": "630745",
+                                "nota_final": 8,
+                                "estado": "Regular"
+                    },
+                    "palmesano87@gmail.com": {
+                                "nombre": "Oscar Eduardo ",
+                                "apellido": "Palmesano ",
+                                "numero_id": "666996",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "g.a.pettine@gmail.com": {
+                                "nombre": "Gabriel",
+                                "apellido": "Pettine",
+                                "numero_id": "663542",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "gigiquispe@yahoo.com.ar": {
+                                "nombre": "Gisela",
+                                "apellido": "Quispe",
+                                "numero_id": "146163",
+                                "nota_final": 8,
+                                "estado": "Regular"
+                    },
+                    "l.raffaldi@gmail.com": {
+                                "nombre": "Luciano",
+                                "apellido": "Raffaldi",
+                                "numero_id": "90992",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "cristianreta2604@gmail.com": {
+                                "nombre": "Cristian",
+                                "apellido": "Reta",
+                                "numero_id": "676849",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "marchureyes09@gmail.com": {
+                                "nombre": "Marcela Alejandra",
+                                "apellido": "Reyes",
+                                "numero_id": "24621",
+                                "nota_final": 8,
+                                "estado": "Regular"
+                    },
+                    "lucreciarod@gmail.com": {
+                                "nombre": "Lucrecia",
+                                "apellido": "Rodriguez ",
+                                "numero_id": "648913",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "matiasrodriguezmr01@gmail.com": {
+                                "nombre": "Matías Nicolás",
+                                "apellido": "Rodríguez ",
+                                "numero_id": "677308",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "maclerry21@hotmail.com": {
+                                "nombre": "Claudio Gaston",
+                                "apellido": "Rojas",
+                                "numero_id": "619259",
+                                "nota_final": "-",
+                                "estado": "Ausente"
+                    },
+                    "claudia.i.ruiz12@gmail.com": {
+                                "nombre": "Claudia",
+                                "apellido": "Ruiz",
+                                "numero_id": "477810",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "cesardanielsanchez7@gmail.com": {
+                                "nombre": "Cesar Daniel ",
+                                "apellido": "Sanchez",
+                                "numero_id": "678114",
+                                "nota_final": 8,
+                                "estado": "Regular"
+                    },
+                    "marco.248@gmail.com": {
+                                "nombre": "Marco Antonio",
+                                "apellido": "Sanchez Valdivieso",
+                                "numero_id": "664032",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "esiuffi@gmail.com": {
+                                "nombre": "María Emilia Del Carmen",
+                                "apellido": "Siuffi",
+                                "numero_id": "683530",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "ivodamiansolis@gmail.com": {
+                                "nombre": "Ivo Damian",
+                                "apellido": "Solis",
+                                "numero_id": "686749",
+                                "nota_final": 8,
+                                "estado": "Regular"
+                    },
+                    "sl_sil@hotmail.com": {
+                                "nombre": "Elisabeth Silvana",
+                                "apellido": "Sosa Ledesma",
+                                "numero_id": "29089",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "tortuldanilo@gmail.com": {
+                                "nombre": "Danilo Jose",
+                                "apellido": "Tortul Cuatrin",
+                                "numero_id": "683032",
+                                "nota_final": 10,
+                                "estado": "Regular"
+                    },
+                    "vallejosjdavid@gmail.com": {
+                                "nombre": "Jorge David",
+                                "apellido": "Vallejos",
+                                "numero_id": "658676",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "marielavazquez4110@gmail.com": {
+                                "nombre": "Mariela",
+                                "apellido": "Vazquez",
+                                "numero_id": "650431",
+                                "nota_final": 0,
+                                "estado": "Ausente"
+                    },
+                    "digiclin@gmail.com": {
+                                "nombre": "Camilo Roberto",
+                                "apellido": "Viera",
+                                "numero_id": "572487",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    },
+                    "luciana084@hotmail.com": {
+                                "nombre": "Luciana Fe",
+                                "apellido": "Yanacon",
+                                "numero_id": "667774",
+                                "nota_final": 9,
+                                "estado": "Regular"
+                    }
+        };
+
+        function consultarCalificacion() {
+            const emailInput = document.getElementById('email');
+            const email = emailInput.value.trim().toLowerCase();
+            const resultDiv = document.getElementById('result');
+            const loadingDiv = document.getElementById('loading');
+
+            // Validar email
+            if (!email) {
+                mostrarError('Por favor, ingresa tu correo electrónico.');
+                return;
+            }
+
+            if (!validarEmail(email)) {
+                mostrarError('Por favor, ingresa un correo electrónico válido.');
+                return;
+            }
+
+            // Mostrar loading
+            loadingDiv.classList.add('active');
+            resultDiv.style.display = 'none';
+
+            // Simular pequeña demora
+            setTimeout(() => {
+                loadingDiv.classList.remove('active');
+                
+                const estudiante = calificaciones[email];
+
+                if (estudiante) {
+                    mostrarResultado(estudiante);
+                } else {
+                    mostrarError('El correo electrónico no está registrado en el sistema. Por favor, verifica que sea el mismo correo registrado en campus.');
+                }
+            }, 500);
+        }
+
+        function mostrarResultado(estudiante) {
+            const resultDiv = document.getElementById('result');
+            let notaHTML = '';
+            let notaClass = '';
+            let mensaje = '';
+
+            // Aplicar lógica según el estado
+            if (estudiante.estado === 'Ausente') {
+                notaHTML = '<div class="nota-final nota-ausente">AUSENTE</div>';
+                mensaje = 'No has cumplido los requisitos de regularidad.';
+                resultDiv.className = 'result warning';
+            } else if (estudiante.estado === 'Regular') {
+                if (estudiante.nota_final !== null && estudiante.nota_final !== undefined) {
+                    if (estudiante.nota_final >= 6) {
+                        notaClass = 'nota-aprobado';
+                        mensaje = '¡Felicitaciones! Has aprobado la materia.';
+                        resultDiv.className = 'result success';
+                    } else {
+                        notaClass = 'nota-desaprobado';
+                        mensaje = 'Debes rendir examen recuperatorio.';
+                        resultDiv.className = 'result warning';
+                    }
+                    notaHTML = `<div class="nota-final ${notaClass}">${estudiante.nota_final}</div>`;
+                } else {
+                    notaHTML = '<div class="nota-final">No disponible</div>';
+                    mensaje = 'La calificación aún no está disponible.';
+                    resultDiv.className = 'result warning';
+                }
+            }
+
+            resultDiv.innerHTML = `
+                <h2>Resultado de Consulta</h2>
+                <div class="result-item"><strong>Estudiante:</strong> ${estudiante.nombre} ${estudiante.apellido}</div>
+                
+                <div class="result-item"><strong>Estado:</strong> ${estudiante.estado}</div>
+                ${notaHTML}
+                <div class="result-item" style="text-align: center; margin-top: 15px;">${mensaje}</div>
+            `;
+
+            resultDiv.style.display = 'block';
+        }
+
+        function mostrarError(mensaje) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = 'result error';
+            resultDiv.innerHTML = `
+                <h2>⚠️ Error</h2>
+                <div class="result-item">${mensaje}</div>
+            `;
+            resultDiv.style.display = 'block';
+        }
+
+        function validarEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        // Permitir consultar con Enter
+        document.getElementById('email').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                consultarCalificacion();
+            }
+        });
+    </script>
+</body>
+</html>
